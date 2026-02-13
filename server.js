@@ -5,6 +5,9 @@ const requestLogger = require("./middleware/logger");
 const authMiddleware = require("./middleware/auth");
 const { generateToken } = require("./utils/tokenGenerator");
 
+require("dotenv").config();//require("dotenv").config() loads variables from your .env file into process.env, so your app can access secrets like JWT_SECRET securely instead of hardcoding them. CHANGE NO.4 by ARJUN
+
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -15,6 +18,9 @@ const otpStore = {};
 // Middleware
 app.use(requestLogger);
 app.use(express.json());
+
+app.use(cookieParser()); //app.use(cookieParser()); lets Express.js read cookies from incoming requests (via req.cookies), which is required to access your session_token for authentication. CHANGE 5 BY ARJUN
+
 
 
 app.get("/", (req, res) => {
@@ -27,6 +33,7 @@ app.get("/", (req, res) => {
 
 // CHANGE 1: /auth/login endpoint
 app.post("/auth/login", (req, res) => {
+  console.log("Login route hit");
   try {
     const { email, password } = req.body;
 
@@ -49,7 +56,10 @@ app.post("/auth/login", (req, res) => {
     // Store OTP
     otpStore[loginSessionId] = otp;
 
-    console.log(`[OTP] Session ${loginSessionId} generated`);
+    // console.log(`[OTP] Session ${loginSessionId} generated`);
+    //CHANGE 6 BY ARJUN (Because without logging the OTP value, you won’t know what OTP to send for verification during testing.)
+    console.log(`[OTP] Session ${loginSessionId} generated: ${otp}`);
+
 
     return res.status(200).json({
       message: "OTP sent",
@@ -82,8 +92,7 @@ app.post("/auth/verify-otp", (req, res) => {
     if (Date.now() > session.expiresAt) {
       return res.status(401).json({ error: "Session expired" });
     }
-
-    if (parseInt(otp) !== otpStore[loginSessionId]) {
+    if (String(otp) !== String(otpStore[loginSessionId])) {
       return res.status(401).json({ error: "Invalid OTP" });
     }
 
@@ -109,7 +118,9 @@ app.post("/auth/verify-otp", (req, res) => {
 
 app.post("/auth/token", (req, res) => {
   try {
-    const token = req.headers.authorization;
+    //const token = req.headers.authorization;
+    //CHANGE 7 BY ARJUN  Because the session ID is stored in a cookie (session_token), so req.cookies.session_token is how you retrieve it from the incoming request.
+    const token = req.cookies.session_token;
 
     if (!token) {
       return res
@@ -136,12 +147,12 @@ app.post("/auth/token", (req, res) => {
         expiresIn: "15m",
       }
     );
-
     return res.status(200).json({
       access_token: accessToken,
       expires_in: 900,
     });
   } catch (error) {
+      console.error(error);
     return res.status(500).json({
       status: "error",
       message: "Token generation failed",

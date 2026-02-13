@@ -12,7 +12,9 @@ module.exports = function (req, res, next) {
     const secret = process.env.JWT_SECRET || "default-secret-key";
     const decoded = jwt.verify(token.replace("Bearer ", ""), secret);
     req.user = decoded;
-  } catch (error) {
+    next(); //next() tells Express.js to continue to the next middleware or route handler—without it, the request just stops. CHANGE NO.1  
+  }
+  catch (error) {
     return res.status(401).json({ error: "Invalid token" });
   }
 };

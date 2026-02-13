@@ -1,0 +1,69 @@
+===================== LOGIN =====================
+
+POST http://localhost:3000/auth/login
+
+Request Body:
+{
+  "email": "arjunpundir231105@gmail.com",
+  "password": "HPAN@1609"
+}
+
+Response:
+{
+  "message": "OTP sent",
+  "loginSessionId": "eplm5"
+}
+
+Terminal Log:
+[OTP] Session eplm5 generated: 119941
+
+
+===================== VERIFY OTP =====================
+
+POST http://localhost:3000/auth/verify-otp
+
+Request Body:
+{
+  "loginSessionId": "eplm5",
+  "otp": "119941"
+}
+
+Response:
+{
+  "message": "OTP verified",
+  "sessionId": "eplm5"
+}
+
+Cookie Set:
+session_token = eplm5
+
+
+===================== GET TOKEN =====================
+
+POST http://localhost:3000/auth/token
+
+Response:
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFy... (truncated)",
+  "expires_in": 900
+}
+
+
+===================== ACCESS PROTECTED ROUTE =====================
+
+GET http://localhost:3000/protected
+
+Authorization:
+Bearer <JWT_TOKEN>
+
+Response:
+{
+  "message": "Access granted",
+  "user": {
+    "email": "arjunpundir231105@gmail.com",
+    "sessionId": "eplm5",
+    "iat": 1770953158,
+    "exp": 1770954058
+  },
+  "success_flag": "FLAG-YXJqdw5wdW5kaXIyMzExMDVAZZ1halwwl29tX0NPTVBMRVRFRF9BU1NJR05NRU5U"
+}

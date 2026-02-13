@@ -12,6 +12,8 @@ const generateToken = async (email) => {
   } catch (error) {
     // THE BUG: Empty catch block.
     // Error is swallowed and undefined is returned.
+    console.error("Token generation failed:", error);//Added for better functioning CHANGE 3
+    throw error;
   }
 };
 

@@ -7,6 +7,7 @@ const requestLogger = (req, res, next) => {
     console.log(`${req.method} ${req.url} -> ${res.statusCode} (${duration}ms)`);
   });
 
+next();////next() tells Express.js to continue to the next middleware or route handler—without it, the request just stops. CHANGE NO.2
 };
 
 module.exports = requestLogger;
